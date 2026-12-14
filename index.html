@@ -800,7 +800,10 @@ function muatData() {
 }
 
 // Butang admin hanya dipaparkan jika alamat halaman berakhir dengan #admin (Sheet tetap dilindungi akses Google)
-if (location.hash === '#admin') { $('#btn-admin').hidden = false; $('#btn-admin').href = SHEET_URL; }
+// Butang admin: buka sekali dengan alamat berakhir #admin, selepas itu pelayar ini mengingatinya
+try { if (location.hash === '#admin') localStorage.setItem('akAdmin', '1'); } catch (e) {}
+let adminPelayar = location.hash === '#admin'; try { adminPelayar = adminPelayar || localStorage.getItem('akAdmin') === '1'; } catch (e) {}
+if (adminPelayar) { $('#btn-admin').hidden = false; $('#btn-admin').href = SHEET_URL; }
 
 muatData();
 </script>
