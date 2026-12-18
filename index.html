@@ -397,12 +397,12 @@ const KUMPULAN = [
   ['Tindakan Segera', [
     ['Akreditasi Sementara (IQA01)', segera.iqa01, true],
     ['Akreditasi Penuh (IQA02)', segera.iqa02, true],
-    ['Semakan Kurikulum (IQA03)', segera.iqa03, true],
+    ['Semakan Kurikulum (IQA03)', segera.iqa03, true, 'IQA03'],
     ['Akreditasi Semula (Badan Profesional)', segera.semula, true],
     ['Penilaian Pematuhan Akreditasi Penuh (IQA04)', segera.iqa04, true]]]
 ];
 
-let PILIHAN = { tajuk: 'Jumlah Program', uji: () => true, segera: false };
+let PILIHAN = { tajuk: 'Jumlah Program', uji: () => true, segera: false, hanya: '' };
 
 // Carta donat mini bagi setiap kumpulan; klik kepingan = buka senarai yang sama dengan butang
 const DONUT = {
@@ -435,13 +435,13 @@ function drawKpi() {
     sec.classList.add(kelas); sec.style.setProperty('--span', lebar);
     row.style.setProperty('--n', butang.length);
     const donut = DONUT[kumpulan], kepingan = [];
-    butang.forEach(([label, uji, isSegera], i) => {
+    butang.forEach(([label, uji, isSegera, hanya], i) => {
       const d = el('button', 'ak-kpi' + (urgent ? ' red' : '')); d.type = 'button';
       const bil = a.filter(r => uji(r)).length;
       kepingan.push({ bil, label, d, kod: a.filter(r => uji(r)).map(r => r.kod).sort() });
       d.append(el('b', null, bil), el('span', null, label.replace(/ (\(IQA0\d\))$/, '\n$1')));
       d.onclick = () => {
-        PILIHAN = { tajuk: (urgent ? 'Tindakan Segera: ' : '') + label, uji, segera: !!isSegera };
+        PILIHAN = { tajuk: (urgent ? 'Tindakan Segera: ' : '') + label, uji, segera: !!isSegera, hanya: hanya || '' };
         $('#cari2').value = ''; drawSenarai(); $('#modal2').showModal(); selaras();
       };
       row.appendChild(d);
@@ -504,13 +504,18 @@ function table(headers) {
 }
 
 // Jadual program (susunan kolum sama untuk jadual PU dan popup senarai). tanpaMQR: buang kolum No. Rujukan MQR
-function jadualProgram(list, tanpaMQR) {
+function jadualProgram(list, tanpaMQR, hanya) {
   const head = ['Kod', 'Nama program', 'Status Program', 'Tarikh Mula Akreditasi', 'Tarikh Tamat Akreditasi', 'No. Rujukan MQR', 'Kampus', 'Laluan', 'Tindakan', 'Status Terkini', 'Status Penghantaran Dokumen'];
   const t = table(head.filter(x => !(tanpaMQR && x === 'No. Rujukan MQR')));
   list.forEach(r => {
     const tr = el('tr'), n = el('div'), l = el('div');
     nama(r, n); tagLaluan(r, l);
-    const sel_ = [r.kod, n, el('span', null, statusProgram(r).replace(/^(IQA0\d) /, '$1\n')), el('span', 'ak-mula', F(r.mula)), el('span', 'ak-tamat', sel(r)), r.mqr, r.kampus, l, senaraiTindakan(r), (r.status_semakan || '-').replace(/ - /g, '\u00a0- '), r.status_hantar || ''];
+    const tb = senaraiTindakan(r);
+    if (hanya) {   // popup Tindakan Segera tertentu: papar laluan dan tindakan bagi laluan itu sahaja
+      l.querySelectorAll('.ak-laluan').forEach(t => { if (t.dataset.k !== hanya) t.remove(); });
+      tb.querySelectorAll('.ak-tindak').forEach(a => { if (a.dataset.k !== hanya) a.remove(); });
+    }
+    const sel_ = [r.kod, n, el('span', null, statusProgram(r).replace(/^(IQA0\d) /, '$1\n')), el('span', 'ak-mula', F(r.mula)), el('span', 'ak-tamat', sel(r)), r.mqr, r.kampus, l, tb, (r.status_semakan || '-').replace(/ - /g, '\u00a0- '), r.status_hantar || ''];
     head.forEach((lab, k) => {
       if (tanpaMQR && lab === 'No. Rujukan MQR') return;
       const v = sel_[k], td = el('td', k === 0 ? 'ak-code' : '');
@@ -573,7 +578,7 @@ function senaraiPilihan() {
 const sel = r => r.tamat ? F(r.tamat) : (r.iqa02 === 'Akreditasi Penuh' && /SWAAKREDITASI/i.test(r.badan || '') ? 'Tiada tarikh tamat' : '-');
 function jadualSenarai(list) {
   // Susunan kolum sama seperti jadual PU; Tindakan Segera tidak memaparkan No. Rujukan MQR
-  return jadualProgram(list, !!PILIHAN.segera);
+  return jadualProgram(list, !!PILIHAN.segera, PILIHAN.hanya);
 }
 function drawSenarai() {
   const list = senaraiPilihan();
