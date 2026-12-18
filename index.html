@@ -321,7 +321,7 @@ function nilai(r) {
     if (K && t > K) set('red', 'Akreditasi telah tamat pada ' + F(r.tamat), K);
     else if (K && t >= bulan(K, -1)) set('red', 'Akreditasi tamat pada ' + F(r.tamat), K);
     else if (L && t <= L && t >= bulan(L, -1)) set('red', 'Sediakan dokumen akreditasi semula bermula ' + F(Ls) + kira, L);
-    else if (L && t > L) set('chk', 'Penyediaan dokumen akreditasi semula telah bermula pada ' + F(Ls) + kira + '. Sahkan status', K);
+    else if (L && t > L) set('ok', 'Penyediaan dokumen akreditasi semula telah bermula pada ' + F(Ls) + kira, K);
     else set('ok', 'Sediakan dokumen akreditasi semula bermula ' + F(Ls) + kira, L);
     o.pts = [['Mula', r.mula, ''], ['Sedia dokumen' + kira, Ls, 'doc'], ['Tamat (' + (r.iqa02 === 'Akreditasi Penuh' ? 'IQA02' : 'IQA01') + ')', r.tamat, 'end']];
   } else {
@@ -372,7 +372,7 @@ const segera = {
   iqa01: r => r.level === 'red' && statusProgram(r) === IQA.IQA01 ? r.msg : '',
   iqa02: r => r.route === 'IQA02' && statusProgram(r) === IQA.IQA02 && r.tamat && t0() >= bulan(P(r.tamat), -1) ? r.msg : '',
   iqa03: r => { const s = tindakanIQA03(r); return s && s.red ? s.teks : ''; },
-  semula: r => r.route === 'IQA02' && isPro(r) && ((r.level === 'red' && r.msg.startsWith('Sediakan')) || (r.level === 'chk' && r.msg.startsWith('Penyediaan dokumen akreditasi semula'))) ? r.msg : '',
+  semula: r => r.route === 'IQA02' && isPro(r) && ((r.level === 'red' && r.msg.startsWith('Sediakan')) || (r.level === 'ok' && r.msg.startsWith('Penyediaan dokumen akreditasi semula telah bermula'))) ? r.msg : '',
   iqa04: r => r.route === 'IQA04' && r.level === 'red' ? r.msg : ''
 };
 const tahap = p => r => r.peringkat.toUpperCase().startsWith(p);
