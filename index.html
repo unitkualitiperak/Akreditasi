@@ -372,7 +372,7 @@ const segera = {
   iqa01: r => r.level === 'red' && statusProgram(r) === IQA.IQA01 ? r.msg : '',
   iqa02: r => r.route === 'IQA02' && statusProgram(r) === IQA.IQA02 && r.tamat && t0() >= bulan(P(r.tamat), -1) ? r.msg : '',
   iqa03: r => { const s = tindakanIQA03(r); return s && s.red ? s.teks : ''; },
-  semula: r => r.route === 'IQA02' && isPro(r) && r.level === 'red' && r.msg.startsWith('Sediakan') ? r.msg : '',
+  semula: r => r.route === 'IQA02' && isPro(r) && ((r.level === 'red' && r.msg.startsWith('Sediakan')) || (r.level === 'chk' && r.msg.startsWith('Penyediaan dokumen akreditasi semula'))) ? r.msg : '',
   iqa04: r => r.route === 'IQA04' && r.level === 'red' ? r.msg : ''
 };
 const tahap = p => r => r.peringkat.toUpperCase().startsWith(p);
